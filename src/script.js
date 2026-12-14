@@ -759,11 +759,17 @@ function redrawCanvas() {
   canvas.renderAll();
 }
 
+function getImageExportMultiplier(objects) {
+  const image = objects.find(obj => obj.type === 'image' && Number.isFinite(obj.scaleX) && obj.scaleX > 0);
+  return image ? 1 / image.scaleX : 1;
+}
+
 async function getImageWithWatermark() {
   var objects = canvas.getObjects();
   if (objects.length === 0) {
     return null;
   }
+  const multiplier = getImageExportMultiplier(objects);
 
   // Preserve current zoom & pan
   const currentVpt = canvas.viewportTransform.slice();
@@ -799,7 +805,8 @@ async function getImageWithWatermark() {
           top: boundingBox.top,
           width: boundingBox.width,
           height: boundingBox.height,
-          enableRetinaScaling: true
+          multiplier,
+          enableRetinaScaling: false
         });
 
         canvas.remove(watermarkImg);
@@ -814,7 +821,8 @@ async function getImageWithWatermark() {
       top: boundingBox.top,
       width: boundingBox.width,
       height: boundingBox.height,
-      enableRetinaScaling: true
+      multiplier,
+      enableRetinaScaling: false
     });
   }
 
